@@ -1,0 +1,26 @@
+version: 2.1
+
+jobs:
+  validate:
+    docker:
+      - image: cimg/python:3.12
+    steps:
+      - checkout
+      - run:
+          name: Validate schema
+          command: python3 scripts/check.py
+      - run:
+          name: Ensure generated files match the committed data
+          command: |
+            python3 scripts/build.py
+            if ! git diff --quiet -- README.md llms.txt badge.svg BADGE.md site/; then
+              echo "Generated files are out of date. Run 'python3 scripts/build.py' and commit the result."
+              git diff --stat -- README.md llms.txt badge.svg BADGE.md site/
+              exit 1
+            fi
+            echo "Generated files are in sync."
+
+workflows:
+  validate:
+    jobs:
+      - validate
