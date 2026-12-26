@@ -21,7 +21,15 @@ on:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    # platform#6225: this repo is public and CONTRIBUTING.md explicitly
+    # invites external pull requests that edit scripts/** and get CI-run
+    # before any human review -- exactly the case GitHub's own self-hosted-
+    # runner security guidance warns against (an unreviewed fork PR could
+    # run arbitrary code on victor-ai-x1). So pull_request stays pinned to
+    # ubuntu-latest's ephemeral, isolated sandbox; only the push-to-main
+    # (post-merge, trusted) and workflow_dispatch runs try the local box
+    # first.
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || (vars.LOCAL_RUNNER_FRESH == 'true' && 'self-hosted-local-victor' || 'ubuntu-latest') }}
     steps:
       - uses: actions/checkout@v4
 
