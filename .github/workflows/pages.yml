@@ -25,7 +25,10 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    # platform#6225: only push-to-main (merge, trusted) and workflow_dispatch
+    # trigger this job -- no pull_request -- so it's safe to try the local
+    # box first, same as every other product repo's push-triggered deploy.
+    runs-on: ${{ vars.LOCAL_RUNNER_FRESH == 'true' && 'self-hosted-local-victor' || 'ubuntu-latest' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
